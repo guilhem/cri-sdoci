@@ -1,12 +1,14 @@
 # cri-sdoci
 
-Connect a Kubernetes kubelet to sdoci over CRI v1. The daemon serves the runtime and image APIs over a Unix socket, and sdoci runs the workloads as systemd services. The adapter pins a specific sdoci commit in [Cargo.toml](Cargo.toml).
+Run Kubernetes containers as host systemd services. **cri-sdoci** connects an upstream kubelet to the sdoci OCI runtime over CRI v1. The recorded Kubernetes v1.36.6 tests cover Pod networking, Service DNS, streaming exec and recovery after reboot. [VM test record](tests/kubelet/TESTING.md#authenticated-kubeadm-cluster)
+
+![Kubelet reconciles Pods and sends CRI v1 requests over a Unix socket to cri-sdoci. The linked sdoci library calls host systemd over D-Bus. systemd supervises workload units and owns their cgroups.](assets/readme/architecture.svg)
 
 ## Build and start the service
 
-Use a disposable Linux VM with systemd 261 or later, cgroup v2, OverlayFS and root access. Build with Rust 1.93.1 or later. Git must be able to authenticate to both private GitHub repositories, including the sdoci dependency. The bridge configuration uses `10.89.0.0/24`, so choose a guest where that subnet is free.
+Use a disposable Linux VM with systemd 261 or later, cgroup v2, OverlayFS and root access. The commands below use an apt-based guest and Rust 1.93.1 or later. Git needs access to both private repositories, `guilhem/cri-sdoci` and its dependency `guilhem/sdoci`. The guest must have `10.89.0.0/24` available for the Pod bridge.
 
-Run these commands from the adapter repository root inside the VM. Build the static `sdoci-init` and use the bridge configuration from the sdoci checkout selected by Cargo.
+Run these commands from the adapter checkout inside the VM. They build and install `cri-sdoci`, then use the exact sdoci checkout selected by Cargo to build the static `sdoci-init` launcher and install the bridge configuration.
 
 ```sh
 sudo apt-get update
@@ -26,29 +28,36 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now cri-sdoci
 ```
 
-With `crictl` v1.36.0 installed, check the socket before attaching a kubelet.
+## Run a first Pod
+
+Install `crictl` v1.36.0 and kubelet v1.36.6, then check the socket.
 
 ```sh
 sudo crictl --runtime-endpoint=unix:///run/systemd-runner/cri.sock version
 ```
 
-The response should report runtime name `sdoci` and runtime API version `v1`. For a first workload, install kubelet v1.36.6 and run the static Pod fixture on an empty endpoint. It prints `PASS` after checking Pod networking, exec and stats. [Static Pod and kubeadm fixtures](tests/kubelet/TESTING.md#standalone-static-pod)
+The response should report runtime name `sdoci` and runtime API version `v1`. With no kubelet already running and an empty runtime endpoint, start the static Pod fixture.
+
+```sh
+sudo bash tests/kubelet/standalone.sh
+```
+
+The fixture prints `PASS` after reaching the Pod over its IP and checking synchronous exec, streaming exec and stats. For a kubeadm cluster or selected upstream `critest` cases, use the Kubernetes validation guide. [Kubelet fixtures and supported Pod features](tests/kubelet/TESTING.md)
 
 ## Runtime boundary
 
-```mermaid
-flowchart LR
-    Kubelet -->|CRI v1| Adapter[cri-sdoci]
-    Adapter -->|Rust API| Runtime[sdoci]
-    Runtime -->|D-Bus| Systemd[systemd]
-```
+Kubelet reconciles Pods. The adapter serves the CRI runtime and image APIs and handles exec, attach and port forwarding. The linked sdoci Rust library prepares images and sandboxes, then calls the host systemd manager over D-Bus. systemd supervises each workload unit and owns its cgroup.
 
-The adapter maps CRI requests, serves streaming endpoints and reports runtime status. The sdoci library prepares images and sandboxes and asks the host's systemd to supervise the workloads. The supported Pod features and recorded Kubernetes tests are in the [kubelet guide](tests/kubelet/TESTING.md). [Standalone sdoci project](https://github.com/guilhem/sdoci)
+## Source and validation
 
-## Check local changes
+- [CRI request mapping](src/mapping.rs), [RPC handlers](src/service.rs) and [streaming](src/streaming.rs) live in this adapter. The [vendored CRI v1 schema](proto/api.proto) defines the API.
+- The [sdoci repository](https://github.com/guilhem/sdoci) contains the standalone runtime and launcher. [Cargo.toml](Cargo.toml) pins the engine revision linked by this adapter.
+- The [single-node lab](https://github.com/guilhem/kubernetes-single-node) holds the runtime comparisons and Rūsternetes integration.
+
+Run the adapter's Rust tests for changes to request mapping and streaming.
 
 ```sh
 CARGO_NET_GIT_FETCH_WITH_CLI=true cargo test --locked
 ```
 
-The Rust tests exercise CRI request mapping and streaming. The VM guide covers static Pods, a kubeadm cluster and selected upstream CRI cases. [Kubernetes validation](tests/kubelet/TESTING.md)
+The kubeadm and selected CRI transcripts record the earlier VM builds and their executable names. The guide also lists the unsupported requests, including privileged containers and shared Pod PID namespaces. [Test results and limitations](tests/kubelet/TESTING.md#run-selected-upstream-cri-tests)

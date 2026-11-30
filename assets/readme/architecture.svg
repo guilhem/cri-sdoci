@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="294" viewBox="0 0 1200 294" role="img" aria-labelledby="title description">
+  <title id="title">The Kubernetes runtime boundary</title>
+  <desc id="description">Kubelet sends CRI v1 requests over a Unix socket to cri-sdoci. Its linked sdoci Rust library prepares Pods and tells the host systemd manager to supervise workload units.</desc>
+  <rect x="1" y="1" width="1198" height="292" rx="28" fill="#0b1220" stroke="#2c435c" stroke-width="2"/>
+
+  <g fill="#111d2e" stroke="#2c435c" stroke-width="2">
+    <rect x="52" y="57" width="288" height="180" rx="20"/>
+    <rect x="456" y="57" width="288" height="180" rx="20"/>
+    <rect x="860" y="57" width="288" height="180" rx="20"/>
+  </g>
+
+  <g fill="#f1f5f9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="42" font-weight="700" text-anchor="middle">
+    <text x="196" y="130">kubelet</text>
+    <text x="600" y="130">cri-sdoci</text>
+    <text x="1004" y="130">systemd</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" text-anchor="middle">
+    <g fill="#a9bbce" font-size="26">
+      <text x="196" y="181">Reconciles Pods</text>
+      <text x="600" y="174">Runtime &amp; images</text>
+      <text x="600" y="207" fill="#67e8f9">sdoci Rust library</text>
+      <text x="1004" y="174">Supervises workloads</text>
+      <text x="1004" y="207">Owns unit cgroups</text>
+    </g>
+
+    <g fill="#67e8f9" font-size="25" font-weight="600">
+      <text x="398" y="116">CRI v1</text>
+      <path d="M352 147h92m-12-9 12 9-12 9" fill="none" stroke="#67e8f9" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    </g>
+    <text x="398" y="184" fill="#a9bbce" font-size="21">Unix socket</text>
+
+    <g fill="#86efac" font-size="25" font-weight="600">
+      <text x="802" y="116">D-Bus</text>
+      <path d="M756 147h92m-12-9 12 9-12 9" fill="none" stroke="#86efac" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    </g>
+  </g>
+</svg>
