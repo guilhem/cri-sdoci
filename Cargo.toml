@@ -15,7 +15,7 @@ serde_json = "1"
 spdystream-rs = "0.1.2"
 hyper = "1"
 hyper-util = { version = "0.1", features = ["tokio"] }
-sdoci = { git = "https://github.com/guilhem/sdoci.git", rev = "4decd6a4f3764651a41670d7f9b6c59a0f5d5d75" }
+sdoci = { git = "https://github.com/guilhem/sdoci.git", rev = "8ab4610672aa964b040b5e57df011f2e91eeeb8d" }
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0.1", features = ["net"] }
 tonic = { version = "0.14", features = ["transport"] }
