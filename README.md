@@ -6,9 +6,9 @@ Run Kubernetes containers as host systemd services. **cri-sdoci** connects an up
 
 ## Build and start the service
 
-Use a disposable Linux VM with systemd 261 or later, cgroup v2, OverlayFS and root access. The commands below use an apt-based guest and Rust 1.93.1 or later. Git needs access to both private repositories, `guilhem/cri-sdoci` and its dependency `guilhem/sdoci`. The guest must have `10.89.0.0/24` available for the Pod bridge.
+Use a disposable Linux VM with systemd 261 or later, cgroup v2, OverlayFS and root access. The commands below use an apt-based guest and Rust 1.93.1 or later. The guest must have `10.89.0.0/24` available for the Pod bridge.
 
-Run these commands from the adapter checkout inside the VM. They build and install `cri-sdoci`, then use the exact sdoci checkout selected by Cargo to build the static `sdoci-init` launcher and install the bridge configuration.
+Run these commands from the adapter checkout inside the VM. They build and install `cri-sdoci`, then use the sdoci revision Cargo fetches from GitHub to build the static `sdoci-init` launcher and install the bridge configuration.
 
 ```sh
 sudo apt-get update
@@ -52,7 +52,7 @@ Kubelet reconciles Pods. The adapter serves the CRI runtime and image APIs and h
 
 - [CRI request mapping](src/mapping.rs), [RPC handlers](src/service.rs) and [streaming](src/streaming.rs) live in this adapter. The [vendored CRI v1 schema](proto/api.proto) defines the API.
 - The [sdoci repository](https://github.com/guilhem/sdoci) contains the standalone runtime and launcher. [Cargo.toml](Cargo.toml) pins the engine revision linked by this adapter.
-- The [single-node lab](https://github.com/guilhem/kubernetes-single-node) holds the runtime comparisons and Rūsternetes integration.
+- The runtime comparisons and Rūsternetes integration are in the single-node lab, which requires repository access. [Single-node lab](https://github.com/guilhem/kubernetes-single-node)
 
 Run the adapter's Rust tests for changes to request mapping and streaming.
 
